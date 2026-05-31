@@ -1,0 +1,11 @@
+{
+  "name": "Tandem",
+  "short_name": "Tandem",
+  "description": "A private two-person mood and energy check-in app.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffaf4",
+  "theme_color": "#c56f5b",
+  "orientation": "portrait"
+}

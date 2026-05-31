@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tandem Prototype</title>
+    <meta name="theme-color" content="#fffaf4" />
+    <meta
+      name="description"
+      content="A private two-person mood, energy, daily chat, and cycle-sharing app prototype."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./config.js"></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body class="theme-light auth-mode">
+    <div class="device-shell">
+      <main class="app" aria-label="Tandem app prototype">
+        <section class="auth-screen" id="auth-screen" aria-labelledby="auth-title">
+          <div>
+            <p class="eyebrow">Private beta</p>
+            <h1 id="auth-title">Tandem</h1>
+            <p class="auth-copy">A warm daily signal for two people.</p>
+          </div>
+
+          <form class="auth-form" id="auth-form">
+            <label class="text-field">
+              <span>Email</span>
+              <input id="auth-email" type="email" autocomplete="email" required />
+            </label>
+            <label class="text-field">
+              <span>Password</span>
+              <input id="auth-password" type="password" autocomplete="current-password" required minlength="6" />
+            </label>
+            <div class="button-row">
+              <button class="secondary-action" type="button" id="signup-button">Sign up</button>
+              <button class="primary-action" type="submit">Log in</button>
+            </div>
+            <button class="link-button" type="button" id="reset-password-button">Reset password</button>
+          </form>
+
+          <p class="status-message" id="auth-status" role="status"></p>
+        </section>
+
+        <section class="pair-screen" id="pair-screen" aria-labelledby="pair-title">
+          <div>
+            <p class="eyebrow">Pairing</p>
+            <h1 id="pair-title">Connect with your partner</h1>
+            <p class="auth-copy">Create an invite code or enter the code your partner shared.</p>
+          </div>
+
+          <section class="input-section">
+            <h3>Your invite</h3>
+            <button class="primary-action" type="button" id="create-invite-button">Create invite code</button>
+            <output class="invite-output" id="invite-output">No code yet</output>
+          </section>
+
+          <form class="auth-form" id="join-form">
+            <label class="text-field">
+              <span>Partner invite code</span>
+              <input id="invite-code-input" type="text" autocomplete="one-time-code" />
+            </label>
+            <button class="primary-action" type="submit">Join partner</button>
+          </form>
+
+          <div class="button-row">
+            <button class="secondary-action" type="button" id="refresh-pairing-button">Refresh</button>
+            <button class="secondary-action" type="button" id="logout-from-pairing-button">Log out</button>
+          </div>
+
+          <p class="status-message" id="pair-status" role="status"></p>
+        </section>
+
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="today-label">Sunday, May 31</p>
+            <h1>Tandem</h1>
+          </div>
+          <button class="avatar-button" type="button" data-tab-target="settings" aria-label="Open settings">
+            <span aria-hidden="true">A</span>
+          </button>
+        </header>
+
+        <section class="screen is-active" data-screen="home" aria-labelledby="home-title">
+          <div class="screen-title-row">
+            <div>
+              <p class="eyebrow">Alex</p>
+              <h2 id="home-title">Today</h2>
+            </div>
+            <button class="date-chip" type="button" id="refresh-home-button">Refresh</button>
+          </div>
+
+          <section class="partner-status" id="partner-status" aria-label="Partner status">
+            <div class="status-meta">
+              <span id="status-date">Updated 09:18</span>
+              <span id="status-privacy">Cycle shared</span>
+            </div>
+
+            <button class="mood-orb mood-4" type="button" aria-label="Alex mood color">
+              <span class="orb-highlight" aria-hidden="true"></span>
+            </button>
+
+            <div class="status-row">
+              <div>
+                <span class="field-label">Energy</span>
+                <div class="energy-dots" aria-label="Energy 4 of 5">
+                  <span class="is-filled"></span>
+                  <span class="is-filled"></span>
+                  <span class="is-filled"></span>
+                  <span class="is-filled"></span>
+                  <span></span>
+                </div>
+              </div>
+              <div>
+                <span class="field-label">Emoji</span>
+                <strong class="big-emoji" aria-label="Selected emoji">🌤️</strong>
+              </div>
+            </div>
+
+            <blockquote id="partner-message">
+              Soft morning. A low-noise day would help.
+            </blockquote>
+
+            <div class="cycle-strip" id="cycle-strip">
+              <span>Period: no</span>
+              <span>Tired</span>
+              <span>Tender</span>
+            </div>
+
+            <div class="stale-overlay" id="stale-overlay" aria-hidden="true">
+              <strong>Yesterday shown</strong>
+              <span>Waiting for today's update</span>
+            </div>
+          </section>
+
+          <button class="primary-action" type="button" data-tab-target="update">
+            Submit update
+          </button>
+
+          <section class="widget-preview-band" aria-label="Widget preview">
+            <div>
+              <p class="eyebrow">Widget</p>
+              <h3>Home glance</h3>
+            </div>
+            <div class="mini-widget" id="mini-widget">
+              <span class="mini-widget-dot mood-4" aria-hidden="true"></span>
+              <span id="mini-widget-text">Alex today</span>
+            </div>
+          </section>
+        </section>
+
+        <section class="screen" data-screen="update" aria-labelledby="update-title">
+          <div class="screen-title-row">
+            <div>
+              <p class="eyebrow">You</p>
+              <h2 id="update-title">Today's update</h2>
+            </div>
+            <span class="saved-pill" id="saved-pill">Not saved</span>
+          </div>
+
+          <section class="input-section" aria-labelledby="mood-heading">
+            <h3 id="mood-heading">Mood</h3>
+            <div class="mood-picker" role="radiogroup" aria-label="Mood color">
+              <button class="mood-choice mood-1" type="button" role="radio" aria-checked="false" aria-label="Mood 1" data-mood="1"></button>
+              <button class="mood-choice mood-2" type="button" role="radio" aria-checked="false" aria-label="Mood 2" data-mood="2"></button>
+              <button class="mood-choice mood-3" type="button" role="radio" aria-checked="false" aria-label="Mood 3" data-mood="3"></button>
+              <button class="mood-choice mood-4 is-selected" type="button" role="radio" aria-checked="true" aria-label="Mood 4" data-mood="4"></button>
+              <button class="mood-choice mood-5" type="button" role="radio" aria-checked="false" aria-label="Mood 5" data-mood="5"></button>
+            </div>
+          </section>
+
+          <section class="input-section" aria-labelledby="energy-heading">
+            <h3 id="energy-heading">Energy</h3>
+            <div class="number-picker" role="radiogroup" aria-label="Energy level">
+              <button type="button" role="radio" aria-checked="false" data-energy="1">1</button>
+              <button type="button" role="radio" aria-checked="false" data-energy="2">2</button>
+              <button type="button" role="radio" aria-checked="false" data-energy="3">3</button>
+              <button class="is-selected" type="button" role="radio" aria-checked="true" data-energy="4">4</button>
+              <button type="button" role="radio" aria-checked="false" data-energy="5">5</button>
+            </div>
+          </section>
+
+          <section class="input-section" aria-labelledby="emoji-heading">
+            <h3 id="emoji-heading">Emoji</h3>
+            <div class="emoji-picker" role="radiogroup" aria-label="Check-in emoji">
+              <button type="button" role="radio" aria-checked="false" data-check-emoji="☁️">☁️</button>
+              <button class="is-selected" type="button" role="radio" aria-checked="true" data-check-emoji="🌤️">🌤️</button>
+              <button type="button" role="radio" aria-checked="false" data-check-emoji="☀️">☀️</button>
+              <button type="button" role="radio" aria-checked="false" data-check-emoji="🫶">🫶</button>
+              <button type="button" role="radio" aria-checked="false" data-check-emoji="✨">✨</button>
+            </div>
+          </section>
+
+          <section class="input-section" id="cycle-entry-section" aria-labelledby="cycle-heading">
+            <div class="section-heading-row">
+              <h3 id="cycle-heading">Cycle</h3>
+              <label class="switch">
+                <input id="cycle-share-toggle" type="checkbox" checked />
+                <span>Share</span>
+              </label>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="period-today" />
+              <span>Period today</span>
+            </label>
+
+            <div class="tag-grid" aria-label="Symptoms">
+              <button type="button" data-symptom>Tired</button>
+              <button type="button" data-symptom>Cramps</button>
+              <button type="button" data-symptom>Headache</button>
+              <button type="button" data-symptom>Emotional</button>
+              <button type="button" data-symptom>Bloating</button>
+              <button type="button" data-symptom>Tender</button>
+            </div>
+
+            <label class="text-field">
+              <span>Notes</span>
+              <textarea rows="3" placeholder="A few words for today"></textarea>
+            </label>
+          </section>
+
+          <div class="button-row">
+            <button class="secondary-action" type="button" data-tab-target="chat">Open chat</button>
+            <button class="primary-action" type="button" id="save-update">Save update</button>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="chat" aria-labelledby="chat-title">
+          <div class="screen-title-row">
+            <div>
+              <p class="eyebrow">Daily chat</p>
+              <h2 id="chat-title">Today</h2>
+            </div>
+            <button class="date-chip" type="button">May 31</button>
+          </div>
+
+          <div class="message-list" id="message-list" aria-live="polite"></div>
+
+          <form class="message-composer" id="message-form">
+            <label class="sr-only" for="message-input">Message</label>
+            <input id="message-input" type="text" autocomplete="off" placeholder="Message for today" />
+            <button type="submit" aria-label="Send message">Send</button>
+          </form>
+        </section>
+
+        <section class="screen" data-screen="calendar" aria-labelledby="calendar-title">
+          <div class="screen-title-row">
+            <div>
+              <p class="eyebrow">Calendar</p>
+              <h2 id="calendar-title">May 2026</h2>
+            </div>
+            <button class="date-chip" type="button">Today</button>
+          </div>
+
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>Mon</span>
+            <span>Tue</span>
+            <span>Wed</span>
+            <span>Thu</span>
+            <span>Fri</span>
+            <span>Sat</span>
+            <span>Sun</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid" aria-label="May calendar"></div>
+
+          <section class="day-detail" id="day-detail" aria-label="Selected day detail">
+            <p class="eyebrow">Selected day</p>
+            <h3>May 31</h3>
+            <div class="day-summary-row">
+              <span class="summary-dot mood-4"></span>
+              <span>You</span>
+              <strong>Energy 4</strong>
+            </div>
+            <div class="day-summary-row">
+              <span class="summary-dot mood-4"></span>
+              <span>Alex</span>
+              <strong>Energy 4</strong>
+            </div>
+            <p class="detail-copy">2 messages. Cycle info shared for today.</p>
+          </section>
+        </section>
+
+        <section class="screen" data-screen="settings" aria-labelledby="settings-title">
+          <div class="screen-title-row">
+            <div>
+              <p class="eyebrow">Profile</p>
+              <h2 id="settings-title">Settings</h2>
+            </div>
+            <span class="saved-pill">Paired</span>
+          </div>
+
+          <section class="settings-list" aria-label="Preferences">
+            <label class="settings-row">
+              <span>
+                <strong>Light and dark mode</strong>
+                <small>Warm calm palette</small>
+              </span>
+              <input id="theme-toggle" type="checkbox" />
+            </label>
+
+            <label class="settings-row">
+              <span>
+                <strong>Biometric unlock</strong>
+                <small>Face ID or fingerprint</small>
+              </span>
+              <input type="checkbox" checked />
+            </label>
+
+            <label class="settings-row">
+              <span>
+                <strong>Push notifications</strong>
+                <small>Updates, messages, reactions</small>
+              </span>
+              <input type="checkbox" checked />
+            </label>
+
+            <label class="settings-row">
+              <span>
+                <strong>I have a menstrual cycle</strong>
+                <small>Show cycle entry</small>
+              </span>
+              <input id="has-cycle-toggle" type="checkbox" checked />
+            </label>
+
+            <label class="settings-row">
+              <span>
+                <strong>Share cycle info</strong>
+                <small>Visible to Alex</small>
+              </span>
+              <input id="settings-cycle-share" type="checkbox" checked />
+            </label>
+          </section>
+
+          <section class="widget-large" aria-label="Widget concept">
+            <div class="mini-widget large" id="settings-widget">
+              <span class="mini-widget-dot mood-4" aria-hidden="true"></span>
+              <span id="settings-widget-text">Alex today</span>
+            </div>
+          </section>
+
+          <button class="secondary-action" type="button" id="logout-button">Log out</button>
+        </section>
+
+        <nav class="tabbar" aria-label="Primary navigation">
+          <button class="is-active" type="button" data-tab-target="home">
+            <span class="tab-icon home-icon" aria-hidden="true"></span>
+            <span>Home</span>
+          </button>
+          <button type="button" data-tab-target="update">
+            <span class="tab-icon update-icon" aria-hidden="true"></span>
+            <span>Update</span>
+          </button>
+          <button type="button" data-tab-target="chat">
+            <span class="tab-icon chat-icon" aria-hidden="true"></span>
+            <span>Chat</span>
+          </button>
+          <button type="button" data-tab-target="calendar">
+            <span class="tab-icon calendar-icon" aria-hidden="true"></span>
+            <span>Calendar</span>
+          </button>
+          <button type="button" data-tab-target="settings">
+            <span class="tab-icon settings-icon" aria-hidden="true"></span>
+            <span>Settings</span>
+          </button>
+        </nav>
+      </main>
+    </div>
+  </body>
+</html>

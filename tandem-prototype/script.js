@@ -2,7 +2,6 @@ const rawConfig = window.TANDEM_CONFIG || {};
 const SUPABASE_URL = normalizeSupabaseUrl(rawConfig.SUPABASE_URL || "");
 const SUPABASE_ANON_KEY = rawConfig.SUPABASE_ANON_KEY || "";
 const SESSION_KEY = "tandem.session.v1";
-const reactionOptions = ["🫶", "✨", "❤️", "☕"];
 const checkEmojiOptions = ["☁️", "🌤️", "☀️", "🫶", "✨"];
 
 const state = {
@@ -24,6 +23,7 @@ const state = {
   partnerCycleToday: null,
   messages: [],
   calendarEntries: [],
+  reactionTargetMessage: null,
 };
 
 function normalizeSupabaseUrl(value) {
@@ -451,22 +451,25 @@ async function deleteMessage(message) {
   renderHome();
 }
 
-async function reactToMessage(message, emoji) {
-  if (message.reaction?.emoji === emoji) {
-    await restRequest(`/message_reactions?message_id=eq.${message.id}&user_id=eq.${state.session.user.id}`, {
-      method: "DELETE",
-    });
-  } else {
-    await restRequest("/message_reactions?on_conflict=message_id,user_id", {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates,return=representation" },
-      body: {
-        message_id: message.id,
-        user_id: state.session.user.id,
-        emoji,
-      },
-    });
-  }
+async function setReaction(message, emoji) {
+  await restRequest("/message_reactions?on_conflict=message_id,user_id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+    body: {
+      message_id: message.id,
+      user_id: state.session.user.id,
+      emoji,
+    },
+  });
+
+  await loadMessagesForDate(state.todayKey);
+  renderMessages();
+}
+
+async function removeReaction(message) {
+  await restRequest(`/message_reactions?message_id=eq.${message.id}&user_id=eq.${state.session.user.id}`, {
+    method: "DELETE",
+  });
 
   await loadMessagesForDate(state.todayKey);
   renderMessages();
@@ -622,12 +625,21 @@ function renderMessages() {
     } else {
       const reactions = document.createElement("div");
       reactions.className = "reaction-row";
-      reactionOptions.forEach((emoji) => {
-        const button = createSmallButton(emoji, () => reactToMessage(message, emoji));
-        button.setAttribute("aria-label", `React with ${emoji}`);
-        button.classList.toggle("is-selected", message.reaction?.emoji === emoji);
-        reactions.append(button);
-      });
+
+      const currentEmoji = message.reaction?.emoji;
+      const reactionButton = createSmallButton(currentEmoji || "React", () => openReactionSheet(message));
+      reactionButton.classList.add("reaction-picker-button");
+      reactionButton.setAttribute(
+        "aria-label",
+        currentEmoji ? `Change reaction from ${currentEmoji}` : "Choose any emoji reaction"
+      );
+      reactionButton.classList.toggle("is-selected", Boolean(currentEmoji));
+      reactions.append(reactionButton);
+
+      if (currentEmoji) {
+        reactions.append(createSmallButton("Remove", () => removeReaction(message)));
+      }
+
       item.append(reactions);
     }
 
@@ -770,6 +782,63 @@ function createSmallButton(label, onClick) {
     }
   });
   return button;
+}
+
+function openReactionSheet(message) {
+  state.reactionTargetMessage = message;
+  const sheet = document.getElementById("reaction-sheet");
+  const input = document.getElementById("reaction-input");
+  const removeButton = document.getElementById("reaction-remove-button");
+
+  input.value = message.reaction?.emoji || "";
+  removeButton.hidden = !message.reaction;
+  sheet.hidden = false;
+  window.setTimeout(() => input.focus(), 0);
+}
+
+function closeReactionSheet() {
+  state.reactionTargetMessage = null;
+  document.getElementById("reaction-sheet").hidden = true;
+}
+
+function normalizeEmojiInput(value) {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+
+  if (typeof Intl !== "undefined" && Intl.Segmenter) {
+    const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    const firstSegment = segmenter.segment(trimmed)[Symbol.iterator]().next().value;
+    return firstSegment?.segment || "";
+  }
+
+  return Array.from(trimmed)[0] || "";
+}
+
+async function saveReactionFromSheet() {
+  const message = state.reactionTargetMessage;
+  const input = document.getElementById("reaction-input");
+  const emoji = normalizeEmojiInput(input.value);
+
+  if (!message) return;
+
+  if (!emoji) {
+    input.focus();
+    return;
+  }
+
+  if (message.reaction?.emoji !== emoji) {
+    await setReaction(message, emoji);
+  }
+
+  closeReactionSheet();
+}
+
+async function removeReactionFromSheet() {
+  const message = state.reactionTargetMessage;
+  if (!message) return;
+
+  await removeReaction(message);
+  closeReactionSheet();
 }
 
 function showScreen(name) {
@@ -990,6 +1059,36 @@ document.getElementById("message-form").addEventListener("submit", async (event)
     input.value = "";
   } catch (error) {
     window.alert(error.message);
+  }
+});
+
+document.getElementById("reaction-save-button").addEventListener("click", async () => {
+  try {
+    await saveReactionFromSheet();
+  } catch (error) {
+    window.alert(error.message);
+  }
+});
+
+document.getElementById("reaction-remove-button").addEventListener("click", async () => {
+  try {
+    await removeReactionFromSheet();
+  } catch (error) {
+    window.alert(error.message);
+  }
+});
+
+document.getElementById("reaction-cancel-button").addEventListener("click", closeReactionSheet);
+document.getElementById("reaction-cancel-backdrop").addEventListener("click", closeReactionSheet);
+
+document.getElementById("reaction-input").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    saveReactionFromSheet().catch((error) => window.alert(error.message));
+  }
+
+  if (event.key === "Escape") {
+    closeReactionSheet();
   }
 });
 

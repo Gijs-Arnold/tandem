@@ -91,6 +91,7 @@ textarea:focus-visible {
   width: min(100%, 430px);
   min-height: min(900px, calc(100dvh - 40px));
   max-height: 900px;
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -757,6 +758,48 @@ body.pair-mode .pair-screen {
 .reaction-row button.is-selected {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+}
+
+.reaction-picker-button {
+  min-width: 62px;
+}
+
+.reaction-sheet[hidden] {
+  display: none;
+}
+
+.reaction-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  align-items: end;
+}
+
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(47, 41, 37, 0.34);
+}
+
+.reaction-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.reaction-panel h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.15;
 }
 
 .message-composer {

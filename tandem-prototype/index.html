@@ -343,6 +343,24 @@
           <button class="secondary-action" type="button" id="logout-button">Log out</button>
         </section>
 
+        <div class="reaction-sheet" id="reaction-sheet" role="dialog" aria-modal="true" aria-labelledby="reaction-title" hidden>
+          <button class="sheet-backdrop" type="button" id="reaction-cancel-backdrop" aria-label="Close reaction picker"></button>
+          <section class="reaction-panel">
+            <div class="screen-title-row">
+              <h2 id="reaction-title">Reaction</h2>
+              <button class="date-chip" type="button" id="reaction-cancel-button">Close</button>
+            </div>
+            <label class="text-field">
+              <span>Emoji</span>
+              <input id="reaction-input" type="text" autocomplete="off" maxlength="16" placeholder="🙂" />
+            </label>
+            <div class="button-row">
+              <button class="secondary-action" type="button" id="reaction-remove-button">Remove</button>
+              <button class="primary-action" type="button" id="reaction-save-button">Save</button>
+            </div>
+          </section>
+        </div>
+
         <nav class="tabbar" aria-label="Primary navigation">
           <button class="is-active" type="button" data-tab-target="home">
             <span class="tab-icon home-icon" aria-hidden="true"></span>
